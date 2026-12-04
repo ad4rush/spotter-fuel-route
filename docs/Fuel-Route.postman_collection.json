@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "Fuel Route",
+    "description": "Django fuel-planning API. Set baseUrl to match the running server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Long route with fuel stops",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Denver, CO\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/routes/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "routes",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Range and map are valid', function () {",
+              "  pm.expect(result.trip.max_leg_miles).to.be.at.most(500);",
+              "  pm.expect(result.fuel_stops.length).to.be.above(0);",
+              "  pm.expect(result.map.type).to.eql('FeatureCollection');",
+              "  pm.expect(Number(result.fuel.estimated_total_fuel_cost_usd)).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Short route on the starting tank",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Milwaukee, WI\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/routes/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "routes",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('No en-route purchases', function () {",
+              "  pm.expect(result.fuel_stops).to.eql([]);",
+              "  pm.expect(result.fuel.en_route_fuel_spend_usd).to.eql('0.00');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Canadian endpoint rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": {\n    \"lat\": 43.6532,\n    \"lon\": -79.3832\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/routes/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "routes",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('Endpoint must be in the U.S.', function () {",
+              "  pm.expect(pm.response.json().error.code).to.eql('outside_usa');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

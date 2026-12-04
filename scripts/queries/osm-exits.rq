@@ -1,0 +1,10 @@
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX osmrel: <https://www.openstreetmap.org/relation/>
+PREFIX osmway: <https://www.openstreetmap.org/way/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+SELECT DISTINCT ?exit ?number ?route ?shape WHERE {
+  osmrel:148838 ogc:sfContains ?exit .
+  ?exit osmkey:highway "motorway_junction"; osmkey:ref ?number; geo:hasGeometry/geo:asWKT ?shape .
+  ?way osmway:member/osmway:member_id ?exit; osmkey:highway "motorway"; osmkey:ref ?route .
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.env
+staticfiles/
+data/sources/
+data/bts-truck-stops.csv.gz
+data/fuel-prices-for-be-assessment.csv
+demo/

@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel Route | API Explorer</title>
+  <link rel="stylesheet" href="{% static 'fuelroute/leaflet/leaflet.css' %}">
+  <link rel="stylesheet" href="{% static 'fuelroute/explorer.css' %}">
+  <script defer src="{% static 'fuelroute/leaflet/leaflet.js' %}"></script>
+  <script defer src="{% static 'fuelroute/explorer.js' %}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i></span> Fuel Route</div>
+    <a class="endpoint" href="#request"><span>POST</span> /api/v1/routes/</a>
+  </header>
+  <main>
+    <section class="request" id="request">
+      <div class="intro"><h1>Plan a fuel-efficient route</h1></div>
+      <form id="route-form" action="{% url 'route-api' %}">
+        <label for="start">Start<input id="start" value="Chicago, IL" placeholder="City, ST, ZIP, or street address" required maxlength="250"></label>
+        <label for="finish">Finish<input id="finish" value="Denver, CO" placeholder="City, ST, ZIP, or street address" required maxlength="250"></label>
+        <button class="send" type="submit">Send request <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="examples" aria-label="Example routes">
+        <button type="button" data-start="Chicago, IL" data-finish="Denver, CO">Chicago → Denver</button>
+        <button type="button" data-start="New York, NY" data-finish="Miami, FL">New York → Miami</button>
+        <button type="button" data-start="Chicago, IL" data-finish="Milwaukee, WI">Chicago → Milwaukee</button>
+      </div>
+    </section>
+    <section class="workspace" aria-label="Route results">
+      <div class="map-pane">
+        <div class="map-header"><h2>Route map</h2><div class="legend"><span><i></i> Drive</span><span><i></i> Fuel stop</span></div></div>
+        <div id="map" aria-label="Interactive route map"></div>
+      </div>
+      <aside class="result-pane">
+        <div class="result-header"><h2>Response</h2><output id="status" form="route-form" role="status">Ready</output></div>
+        <div id="placeholder"><p>Send a request to see fuel costs, planned stops, and the API response.</p></div>
+        <p id="error" role="alert" hidden></p>
+        <div id="results" hidden>
+          <div class="metrics">
+            <div class="cost"><span>Estimated fuel cost</span><strong id="total"></strong><small id="en-route"></small></div>
+            <div><span>Driving distance</span><strong id="distance"></strong></div>
+            <div><span>Fuel consumed</span><strong id="gallons"></strong></div>
+          </div>
+          <div class="stops-head"><h3>Fuel stops</h3><span id="stop-count"></span></div>
+          <ol id="stops"></ol>
+          <p id="no-stops" hidden>The starting tank covers this route.</p>
+          <p id="data-note"></p>
+        </div>
+      </aside>
+    </section>
+    <section class="inspection" aria-label="API inspector">
+      <details>
+        <summary>Request JSON</summary>
+        <pre id="request-json"></pre>
+      </details>
+      <details>
+        <summary>Response JSON</summary>
+        <button id="copy" type="button" hidden>Copy full JSON</button>
+        <a id="download" hidden download="fuel-route.geojson">Download map GeoJSON</a>
+        <pre id="response-json" tabindex="0">Waiting for a request.</pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
