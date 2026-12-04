@@ -1,0 +1,11 @@
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX osmrel: <https://www.openstreetmap.org/relation/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+SELECT ?station ?name ?ref ?city ?state ?shape WHERE {
+  osmrel:148838 ogc:sfContains ?station .
+  ?station osmkey:amenity "fuel" ; osmkey:name ?name ; geo:hasGeometry/geo:asWKT ?shape .
+  OPTIONAL { ?station osmkey:ref ?ref . }
+  OPTIONAL { ?station osmkey:addr:city ?city . }
+  OPTIONAL { ?station osmkey:addr:state ?state . }
+}
